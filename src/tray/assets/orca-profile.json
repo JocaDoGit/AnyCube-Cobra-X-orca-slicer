@@ -1,0 +1,13 @@
+{
+    "type": "machine",
+    "from": "User",
+    "inherits": "Anycubic Kobra X 0.4 nozzle",
+    "name": "Anycubic Kobra X 0.4 nozzle - KX-Bridge",
+    "printer_settings_id": "Anycubic Kobra X 0.4 nozzle - KX-Bridge",
+    "host_type": "octoprint",
+    "print_host": "127.0.0.1:7125",
+    "print_host_webui": "http://127.0.0.1:7125",
+    "printhost_apikey": "",
+    "printhost_authorization_type": "key",
+    "version": "2.4.0.9"
+}

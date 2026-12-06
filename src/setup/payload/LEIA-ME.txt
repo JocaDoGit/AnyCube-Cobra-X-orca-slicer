@@ -1,0 +1,18 @@
+KX-Bridge Tray - Anycubic Kobra X <-> OrcaSlicer
+================================================
+
+Abra o KX-Bridge (atalho na Área de Trabalho / Menu Iniciar).
+Na primeira vez abre um assistente com 3 passos:
+  1. Preparar a impressora (Wi-Fi, Modo LAN, IP)
+  2. Conectar (digite o IP e clique em "Gerar conexão")
+  3. OrcaSlicer (instala o perfil e mostra como configurar)
+
+Depois disso o programa fica no ícone perto do relógio.
+Botão direito no ícone: Assistente, Reparar conexão, Atualizações, Sobre.
+No OrcaSlicer o endereço é sempre 127.0.0.1:7125.
+
+Manual completo: https://github.com/JocaDoGit/AnyCube-Cobra-X-orca-slicer
+
+Créditos: a ponte kx-bridge.exe é o projeto KX-Bridge, criado por
+viewit (KX-Bridge contributors) - https://gitea.it-drui.de/viewit/KX-Bridge-Release
+(licença GPL v3). Projeto não oficial, sem vínculo com a Anycubic.

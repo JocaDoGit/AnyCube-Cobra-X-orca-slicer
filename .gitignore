@@ -1,0 +1,24 @@
+# saídas de build
+/dist/
+/build/
+/src/setup/payload/*.exe
+/src/setup/payload/NOTICE.md
+
+# dados e segredos locais — NUNCA publicar
+config/
+data/
+*.key
+*.crt
+kx-bridge-args.txt
+*.log
+*.log.1
+tutorial/
+
+# programa instalado/rodando nesta pasta (não faz parte do código)
+/KX-Bridge-Tray.exe
+/kx-bridge.exe
+/*.zip
+/LEIA-ME.txt
+
+# script de publicação local
+/PUBLICAR-NO-GITHUB.bat

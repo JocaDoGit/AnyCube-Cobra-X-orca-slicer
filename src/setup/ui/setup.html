@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Instalar KX-Bridge Tray</title>
+<style>
+:root{
+  --ink:#1b2130; --ink2:#5d6678; --line:#e4e7ee; --bg:#f6f7fb; --card:#fff;
+  --acc:#2563eb; --acc2:#7c3aed; --ok:#16a34a; --err:#dc2626;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden;user-select:none}
+.app{display:grid;grid-template-columns:280px 1fr;height:100vh}
+/* ---------- lateral ---------- */
+aside{position:relative;color:#fff;padding:30px 26px;background:linear-gradient(160deg,#1e3a8a 0%,#2563eb 45%,#7c3aed 100%);overflow:hidden;display:flex;flex-direction:column}
+aside:before,aside:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
+aside:before{width:320px;height:320px;right:-140px;top:-120px}
+aside:after{width:260px;height:260px;left:-120px;bottom:-110px}
+.brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.logo{width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.18);backdrop-filter:blur(4px);display:grid;place-items:center;font-weight:800;font-size:17px;letter-spacing:.5px;border:1px solid rgba(255,255,255,.3)}
+.brand b{display:block;font-size:17px}
+.brand span{font-size:12px;opacity:.8}
+.steps{list-style:none;padding:0;margin:44px 0 0;position:relative;z-index:1}
+.steps li{display:flex;align-items:center;gap:12px;padding:9px 0;opacity:.6;transition:.3s}
+.steps li .d{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.6);display:grid;place-items:center;font-size:13px;font-weight:700;transition:.3s}
+.steps li.on{opacity:1}
+.steps li.on .d{background:#fff;color:var(--acc);border-color:#fff}
+.steps li.ok{opacity:.9}
+.steps li.ok .d{background:rgba(255,255,255,.25);border-color:transparent}
+.illu{margin-top:auto;position:relative;z-index:1}
+.illu svg{width:100%;height:auto;opacity:.95}
+.side-foot{font-size:11px;opacity:.75;margin-top:12px;position:relative;z-index:1}
+/* ---------- conteúdo ---------- */
+main{position:relative;padding:38px 42px 96px;overflow:auto}
+.screen{display:none;animation:in .35s ease}
+.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:26px;margin:0 0 6px;font-weight:700;letter-spacing:-.3px}
+.lead{color:var(--ink2);margin:0 0 22px;font-size:15px}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.f .i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:18px;flex:none;background:linear-gradient(135deg,#dbeafe,#ede9fe)}
+.f b{display:block;font-size:14px}
+.f span{font-size:13px;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+label.k{font-weight:600;font-size:13px;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
+.path{display:flex;gap:8px;margin:8px 0 6px}
+.path input{flex:1;font:14px Consolas,monospace;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;outline:none;background:#fbfcfe;user-select:text}
+.path input:focus{border-color:var(--acc)}
+.hint{font-size:13px;color:var(--ink2);min-height:20px}
+.hint.good{color:var(--ok)}
+.opts{margin-top:16px;display:grid;gap:4px}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;border-top:1px solid var(--line);cursor:pointer}
+.sw:first-child{border-top:0}
+.sw small{display:block;color:var(--ink2);font-size:12px}
+.tg{position:relative;width:42px;height:24px;flex:none}
+.tg input{display:none}
+.tg i{position:absolute;inset:0;border-radius:99px;background:#cdd3df;transition:.2s}
+.tg i:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+.tg input:checked+i{background:var(--acc)}
+.tg input:checked+i:after{left:21px}
+.btns{position:fixed;right:42px;bottom:28px;left:322px;display:flex;justify-content:space-between;align-items:center}
+.btn{border:0;border-radius:11px;padding:12px 22px;font:600 15px "Segoe UI",sans-serif;cursor:pointer;background:#e9ecf3;color:var(--ink);transition:.15s}
+.btn:hover{filter:brightness(.97)}
+.btn.p{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 6px 18px rgba(37,99,235,.3)}
+.btn.p:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.5;cursor:default}
+.link{color:var(--acc);cursor:pointer;text-decoration:none}
+.link:hover{text-decoration:underline}
+/* progresso */
+.ring{display:grid;place-items:center;margin:26px 0 18px}
+.bar{height:12px;border-radius:99px;background:#e6e9f0;overflow:hidden;margin:8px 0 10px}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s ease}
+.pct{font-size:44px;font-weight:800;letter-spacing:-1px;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.msg{color:var(--ink2);font-size:14px;font-family:Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* concluído */
+.check{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#16a34a);display:grid;place-items:center;margin:0 0 12px;box-shadow:0 10px 26px rgba(22,163,74,.35);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.check svg{width:34px;height:34px}
+.next{counter-reset:n;list-style:none;padding:0;margin:0}
+.next li{counter-increment:n;padding:6px 0 6px 40px;position:relative}
+.next li:before{content:counter(n);position:absolute;left:0;top:7px;width:26px;height:26px;border-radius:50%;background:#eef2ff;color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:13px}
+code{font-family:Consolas,monospace;background:#eef1f6;padding:1px 6px;border-radius:5px;font-size:13px}
+.credit{margin-top:18px;font-size:12.5px;color:var(--ink2);background:#fff;border:1px dashed var(--line);border-radius:12px;padding:12px 14px}
+.err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;border-radius:12px;padding:14px 16px;font-size:14px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="logo">KX</div>
+      <div><b>KX-Bridge Tray</b><span id="ver">versão …</span></div>
+    </div>
+    <ul class="steps">
+      <li data-s="welcome"><span class="d">1</span>Boas-vindas</li>
+      <li data-s="options"><span class="d">2</span>Pasta e opções</li>
+      <li data-s="progress"><span class="d">3</span>Instalação</li>
+      <li data-s="done"><span class="d">4</span>Pronto</li>
+    </ul>
+    <div class="illu">
+      <svg viewBox="0 0 230 150" aria-hidden="true">
+        <rect x="8" y="24" width="96" height="64" rx="8" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>
+        <rect x="16" y="32" width="80" height="42" rx="4" fill="rgba(255,255,255,.22)"/>
+        <path d="M40 66l14-20l14 20z" fill="#fff" opacity=".85"/>
+        <rect x="44" y="88" width="24" height="8" fill="rgba(255,255,255,.4)"/><rect x="32" y="96" width="48" height="4" rx="2" fill="rgba(255,255,255,.4)"/>
+        <text x="56" y="116" fill="#fff" font-size="9" text-anchor="middle" font-family="Segoe UI" opacity=".9">OrcaSlicer</text>
+        <rect x="140" y="20" width="80" height="86" rx="8" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>
+        <rect x="150" y="30" width="60" height="44" rx="3" fill="rgba(0,0,0,.18)"/>
+        <rect x="170" y="60" width="20" height="8" rx="2" fill="#fff" opacity=".9"/>
+        <rect x="150" y="80" width="60" height="18" rx="3" fill="rgba(255,255,255,.25)"/>
+        <g fill="#fff"><rect x="155" y="84" width="8" height="10" rx="1" fill="#86efac"/><rect x="166" y="84" width="8" height="10" rx="1" fill="#cbd5e1"/><rect x="177" y="84" width="8" height="10" rx="1" fill="#fdba74"/><rect x="188" y="84" width="8" height="10" rx="1" fill="#f9a8d4"/></g>
+        <text x="180" y="122" fill="#fff" font-size="9" text-anchor="middle" font-family="Segoe UI" opacity=".9">Kobra X</text>
+        <path d="M106 56 H138" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" from="16" to="0" dur="1s" repeatCount="indefinite"/></path>
+        <circle cx="122" cy="56" r="9" fill="#fff"/><text x="122" y="59.5" fill="#2563eb" font-size="8" font-weight="700" text-anchor="middle" font-family="Segoe UI">KX</text>
+      </svg>
+      <div class="side-foot">Ponte KX-Bridge por viewit · Projeto não oficial, sem vínculo com a Anycubic</div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- 1 -->
+    <section class="screen" id="welcome">
+      <h1>Bem-vindo! 👋</h1>
+      <p class="lead">Este instalador coloca no seu computador tudo o que é preciso para imprimir na <b>Anycubic Kobra X</b> direto do <b>OrcaSlicer</b>, pela rede local.</p>
+      <div class="feat">
+        <div class="f"><div class="i">🫥</div><div><b>Sem terminal aberto</b><span>A ponte roda escondida, com um ícone perto do relógio.</span></div></div>
+        <div class="f"><div class="i">🧭</div><div><b>Assistente guiado</b><span>Modo LAN, IP e OrcaSlicer em 3 passos, com tutorial.</span></div></div>
+        <div class="f"><div class="i">🔧</div><div><b>Reparo automático</b><span>Credenciais, IP e certificado corrigidos com um clique.</span></div></div>
+        <div class="f"><div class="i">⬆️</div><div><b>Sempre atualizado</b><span>Verifica novas versões no GitHub 2× por dia.</span></div></div>
+      </div>
+      <div class="credit">💙 <b>Créditos:</b> a ponte <b>KX-Bridge</b> foi criada por <b>viewit (KX-Bridge contributors)</b>, que fez a engenharia reversa da Kobra X — a base deste projeto.
+        <a class="link" onclick="api('/api/open?what=upstream')">Ver projeto original</a> · licença GPL v3.</div>
+    </section>
+
+    <!-- 2 -->
+    <section class="screen" id="options">
+      <h1>Onde instalar?</h1>
+      <p class="lead">A pasta padrão não precisa de permissão de administrador. Se você já usa a ponte em outra pasta, escolha ela para manter a configuração.</p>
+      <div class="card">
+        <label class="k">Pasta de instalação</label>
+        <div class="path"><input id="dir" spellcheck="false"><button class="btn" onclick="browse()">Procurar…</button></div>
+        <div class="hint" id="hint"></div>
+        <div class="opts">
+          <label class="sw"><div>Atalho na Área de Trabalho<small>Ícone “KX-Bridge” para abrir o programa</small></div><span class="tg"><input type="checkbox" id="o_desk" checked><i></i></span></label>
+          <label class="sw"><div>Atalho no Menu Iniciar</div><span class="tg"><input type="checkbox" id="o_start" checked><i></i></span></label>
+          <label class="sw"><div>Iniciar junto com o Windows<small>Recomendado: a ponte fica sempre pronta para o Orca</small></div><span class="tg"><input type="checkbox" id="o_run" checked><i></i></span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="screen" id="progress">
+      <h1>Instalando…</h1>
+      <p class="lead">Só um instante. Se a ponte estava aberta, ela é fechada e volta no final.</p>
+      <div class="pct" id="pct">0%</div>
+      <div class="bar"><i id="barI"></i></div>
+      <div class="msg" id="msg">Preparando…</div>
+      <div id="errBox" style="display:none;margin-top:18px"></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="screen" id="done">
+      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h1>Tudo instalado!</h1>
+      <p class="lead">Instalado em <code id="doneDir"></code></p>
+      <div class="card">
+        <b>Próximos passos</b>
+        <ol class="next">
+          <li>O <b>assistente</b> abre sozinho: siga as abas <i>Preparar a impressora</i>, <i>Conectar</i> e <i>OrcaSlicer</i>.</li>
+          <li>Depois, o KX-Bridge fica no <b>ícone perto do relógio</b> (botão direito = menu).</li>
+          <li>No OrcaSlicer o endereço é sempre <code>127.0.0.1:7125</code>.</li>
+        </ol>
+      </div>
+      <p class="hint" style="margin-top:10px">Manual completo: <a class="link" onclick="api('/api/open?what=repo')">github.com/JocaDoGit/AnyCube-Cobra-X-orca-slicer</a></p>
+    </section>
+
+    <div class="btns">
+      <button class="btn" id="back" onclick="nav(-1)">Voltar</button>
+      <label class="sw" id="openSw" style="display:none;border:0;gap:12px"><span class="tg"><input type="checkbox" id="o_open" checked><i></i></span><b>Abrir o KX-Bridge agora</b></label>
+      <div style="display:flex;gap:10px">
+        <button class="btn" id="cancel" onclick="closeWin()">Cancelar</button>
+        <button class="btn p" id="next" onclick="nav(1)">Avançar</button>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const order=['welcome','options','progress','done'];
+let cur='welcome', info={};
+async function api(p,body){
+  const r=await fetch(p,{method:body!==undefined?'POST':'GET',headers:{'X-KX':'1','Content-Type':'application/json'},body:body!==undefined?JSON.stringify(body):undefined});
+  return r.json();
+}
+function show(s){
+  cur=s;
+  document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id===s));
+  const i=order.indexOf(s);
+  document.querySelectorAll('.steps li').forEach((li,k)=>{li.classList.toggle('on',k===i);li.classList.toggle('ok',k<i);li.querySelector('.d').textContent=k<i?'✓':k+1;});
+  $('#back').style.display=(s==='options'||s==='welcome')?'':'none';
+  $('#back').style.visibility=(s==='options')?'visible':'hidden';
+  $('#openSw').style.display=(s==='done')?'flex':'none';
+  $('#cancel').style.display=(s==='welcome'||s==='options')?'':'none';
+  const n=$('#next'); n.disabled=false; n.style.display='';
+  if(s==='welcome') n.textContent='Avançar';
+  if(s==='options') n.textContent=info.installed?'Atualizar':'Instalar';
+  if(s==='progress') n.style.display='none';
+  if(s==='done') n.textContent='Concluir';
+}
+function setHint(x){
+  const h=$('#hint');
+  if(x.installed && x.has_config){h.className='hint good';h.textContent='✓ Instalação existente encontrada — configuração, credenciais e IP serão mantidos.';}
+  else if(x.installed){h.className='hint good';h.textContent='✓ Versão anterior encontrada nesta pasta — será atualizada.';}
+  else if(x.has_config){h.className='hint good';h.textContent='✓ Configuração encontrada nesta pasta — será mantida.';}
+  else {h.className='hint';h.textContent='Nova instalação.';}
+  info.installed=!!x.installed;
+  if(cur==='options') $('#next').textContent=info.installed?'Atualizar':'Instalar';
+}
+async function browse(){
+  const r=await api('/api/browse?dir='+encodeURIComponent($('#dir').value));
+  if(r.dir){ $('#dir').value=r.dir; setHint(r); }
+}
+let chkT;
+$('#dir').addEventListener('input',()=>{clearTimeout(chkT);chkT=setTimeout(async()=>setHint(await api('/api/check?dir='+encodeURIComponent($('#dir').value))),400)});
+async function nav(d){
+  if(cur==='welcome'&&d>0) return show('options');
+  if(cur==='options'&&d<0) return show('welcome');
+  if(cur==='options'&&d>0){
+    $('#next').disabled=true;
+    const r=await api('/api/install',{Dir:$('#dir').value,Desktop:$('#o_desk').checked,StartMenu:$('#o_start').checked,Autorun:$('#o_run').checked});
+    if(!r.ok){ $('#next').disabled=false; $('#hint').className='hint'; $('#hint').style.color='var(--err)'; $('#hint').textContent=r.error; return; }
+    show('progress'); return;
+  }
+  if(cur==='done'){ await api('/api/finish',{Open:$('#o_open').checked}); window.close(); }
+}
+async function closeWin(){ await api('/api/finish',{Open:false}).catch(()=>{}); window.close(); }
+async function poll(){
+  try{
+    const s=await api('/api/status');
+    if(cur==='progress'){
+      $('#pct').textContent=s.percent+'%'; $('#barI').style.width=s.percent+'%'; $('#msg').textContent=s.message||'';
+      if(s.phase==='done' && !window._doneT){ window._doneT=1; $('#doneDir').textContent=s.dir; setTimeout(()=>show('done'),500); }
+      if(s.phase==='error'){
+        $('#errBox').style.display='block';
+        $('#errBox').innerHTML='<div class="err"><b>A instalação falhou.</b>\n'+s.error.replace(/</g,'&lt;')+'</div><p><button class="btn" onclick="show(\'options\')">Voltar e tentar de novo</button></p>';
+      }
+    }
+  }catch(e){}
+}
+(async()=>{
+  info=await api('/api/info');
+  $('#ver').textContent='versão '+info.version;
+  $('#dir').value=info.dir; setHint(info);
+  show('welcome');
+  setInterval(poll,700);
+})();
+</script>
+</body>
+</html>

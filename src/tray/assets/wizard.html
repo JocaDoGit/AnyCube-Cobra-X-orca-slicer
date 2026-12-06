@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>KX-Bridge — Assistente</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#f4f5f7; --card:#fff; --ink:#1d2330; --ink2:#5b6475; --line:#e3e6ec;
+  --acc:#1f6feb; --acc2:#e8f0fe; --ok:#1a7f37; --okbg:#e6f4ea; --warn:#b35900; --warnbg:#fff3e0;
+  --err:#c62828; --errbg:#fdecea; --screen:#151a22; --screen2:#232a36;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:14px 24px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;font-weight:600}
+header .logo{width:34px;height:34px;border-radius:9px;background:var(--acc);display:grid;place-items:center;color:#fff;font-weight:700}
+#pill{margin-left:auto;font-size:13px;padding:5px 12px;border-radius:99px;background:var(--line);color:var(--ink2);white-space:nowrap}
+#pill.ok{background:var(--okbg);color:var(--ok)} #pill.warn{background:var(--warnbg);color:var(--warn)} #pill.err{background:var(--errbg);color:var(--err)}
+nav{display:flex;gap:4px;padding:0 24px;background:var(--card);border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;color:var(--ink2);cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
+nav .num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);font-size:12px;margin-right:6px}
+nav button.on .num{background:var(--acc);color:#fff}
+nav button.done .num{background:var(--ok);color:#fff}
+main{max-width:920px;margin:0 auto;padding:22px 24px 60px}
+section{display:none} section.on{display:block}
+h2{font-size:21px;margin:4px 0 6px} .lead{color:var(--ink2);margin:0 0 18px}
+.step{display:grid;grid-template-columns:330px 1fr;gap:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;align-items:center}
+.step .pic{position:relative}
+.step .pic svg,.step .pic img{width:100%;height:auto;display:block;border-radius:10px}
+.step .pic img{position:absolute;inset:0;height:100%;object-fit:cover;display:none}
+.step .pic .tag{position:absolute;right:8px;bottom:6px;font-size:10px;color:#9aa4b5}
+.step h3{margin:0 0 6px;font-size:17px}
+.step .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px;margin-right:8px}
+.step p{margin:6px 0;color:var(--ink2)}
+.path{display:inline-block;background:var(--acc2);color:var(--acc);padding:2px 8px;border-radius:6px;font-weight:600;font-size:14px}
+.note{border-radius:10px;padding:10px 14px;margin:10px 0;font-size:14px}
+.note.warn{background:var(--warnbg);color:#7a3d00} .note.info{background:var(--acc2);color:#173d80} .note.ok{background:var(--okbg);color:#0f5323} .note.err{background:var(--errbg);color:#8a1c1c}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+label.big{display:block;font-weight:600;margin-bottom:6px}
+input.ip{font:600 22px/1 "Consolas",monospace;padding:12px 14px;border:2px solid var(--line);border-radius:10px;width:300px;outline:none}
+input.ip:focus{border-color:var(--acc)}
+.btn{border:0;border-radius:10px;padding:12px 20px;font:600 15px "Segoe UI",sans-serif;cursor:pointer;background:var(--line);color:var(--ink)}
+.btn.primary{background:var(--acc);color:#fff} .btn.primary:hover{filter:brightness(1.08)}
+.btn.green{background:var(--ok);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid var(--acc);color:var(--acc);background:var(--acc2);border-radius:99px;padding:5px 12px;cursor:pointer;font:600 14px Consolas,monospace}
+.muted{color:var(--ink2);font-size:14px}
+.log{background:#0f141b;color:#cfe3ff;font:13px/1.6 Consolas,monospace;border-radius:10px;padding:12px 14px;min-height:60px;max-height:260px;overflow:auto;white-space:pre-wrap;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat .k{font-size:12px;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.stat .v{font-size:16px;font-weight:600;margin-top:4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#aab}
+.dot.ok{background:var(--ok)} .dot.err{background:var(--err)} .dot.warn{background:#e69500}
+.foot{display:flex;justify-content:space-between;margin-top:18px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+code{font-family:Consolas,monospace;background:#eef1f5;padding:1px 6px;border-radius:5px}
+@media (max-width:760px){.step{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">KX</div>
+  <h1>KX-Bridge · Anycubic Kobra X ↔ OrcaSlicer</h1>
+  <span id="pill">verificando…</span>
+</header>
+<nav>
+  <button data-tab="tutorial"><span class="num">1</span>Preparar a impressora</button>
+  <button data-tab="conectar"><span class="num">2</span>Conectar</button>
+  <button data-tab="orca"><span class="num">3</span>OrcaSlicer</button>
+  <button data-tab="diagnostico"><span class="num">⚙</span>Diagnóstico e reparo</button>
+</nav>
+<main>
+
+<!-- ============================== 1. TUTORIAL ============================== -->
+<section id="tab-tutorial">
+  <h2>Prepare a impressora (só uma vez)</h2>
+  <p class="lead">A ponte conversa com a Kobra X pela sua rede local. Para isso a impressora precisa estar no mesmo Wi‑Fi deste computador e com o <b>Modo LAN</b> ligado.</p>
+
+  <div class="step">
+    <div class="pic">
+      <svg viewBox="0 0 320 200" role="img" aria-label="Tela inicial com o ícone de configurações destacado">
+        <rect x="4" y="4" width="312" height="192" rx="14" fill="#0b0e13"/>
+        <rect x="16" y="14" width="288" height="172" rx="6" fill="var(--screen)"/>
+        <text x="28" y="34" fill="#8a96aa" font-size="10" font-family="Segoe UI">Kobra X</text>
+        <text x="292" y="34" fill="#8a96aa" font-size="10" text-anchor="end" font-family="Segoe UI">12:00</text>
+        <rect x="28" y="46" width="150" height="88" rx="8" fill="var(--screen2)"/>
+        <text x="40" y="66" fill="#cfd6e2" font-size="11" font-family="Segoe UI">Bico  28°C</text>
+        <text x="40" y="84" fill="#cfd6e2" font-size="11" font-family="Segoe UI">Mesa  24°C</text>
+        <rect x="190" y="46" width="102" height="88" rx="8" fill="var(--screen2)"/>
+        <g fill="#cfd6e2"><rect x="204" y="62" width="14" height="40" rx="3" fill="#5ce003"/><rect x="222" y="62" width="14" height="40" rx="3" fill="#75787b"/><rect x="240" y="62" width="14" height="40" rx="3" fill="#8c3400"/><rect x="258" y="62" width="14" height="40" rx="3" fill="#ff6a14"/></g>
+        <rect x="16" y="146" width="288" height="40" fill="#0f1319"/>
+        <g fill="#7d889b" font-size="9" font-family="Segoe UI" text-anchor="middle">
+          <circle cx="60" cy="160" r="7" fill="none" stroke="#7d889b" stroke-width="2"/><text x="60" y="180">Início</text>
+          <rect x="114" y="153" width="14" height="14" rx="2" fill="none" stroke="#7d889b" stroke-width="2"/><text x="121" y="180">Arquivos</text>
+          <path d="M176 167 l6 -12 l6 12z" fill="none" stroke="#7d889b" stroke-width="2"/><text x="182" y="180">Filamento</text>
+        </g>
+        <circle cx="250" cy="164" r="20" fill="none" stroke="#ffb020" stroke-width="3"/>
+        <g transform="translate(250 160)" fill="none" stroke="#fff" stroke-width="2"><circle r="5"/><path d="M0 -9v3M0 6v3M-9 0h3M6 0h3M-6.4 -6.4l2 2M4.4 4.4l2 2M-6.4 6.4l2 -2M4.4 -4.4l2 -2"/></g>
+        <text x="250" y="180" fill="#fff" font-size="9" text-anchor="middle" font-family="Segoe UI">Configurações</text>
+      </svg>
+      <img src="/foto/passo1" alt="" onload="this.style.display='block'">
+      <span class="tag">ilustração</span>
+    </div>
+    <div>
+      <h3><span class="n">1</span>Ligue a impressora e conecte ao Wi‑Fi</h3>
+      <p>Na tela da Kobra X toque em <span class="path">Configurações ⚙ › Rede › WLAN</span>, escolha sua rede e digite a senha.</p>
+      <p>Use <b>a mesma rede</b> deste computador. IP deste PC: <code class="pcip">…</code></p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="pic">
+      <svg viewBox="0 0 320 200" role="img" aria-label="Tela de rede com o Modo LAN ligado">
+        <rect x="4" y="4" width="312" height="192" rx="14" fill="#0b0e13"/>
+        <rect x="16" y="14" width="288" height="172" rx="6" fill="var(--screen)"/>
+        <text x="28" y="36" fill="#fff" font-size="13" font-family="Segoe UI" font-weight="600">‹  Rede</text>
+        <g font-family="Segoe UI" font-size="12" fill="#cfd6e2">
+          <rect x="28" y="48" width="264" height="30" rx="6" fill="var(--screen2)"/><text x="40" y="68">WLAN</text><text x="280" y="68" text-anchor="end" fill="#8a96aa">MinhaRede ›</text>
+          <rect x="28" y="84" width="264" height="30" rx="6" fill="var(--screen2)"/><text x="40" y="104">Região</text><text x="280" y="104" text-anchor="end" fill="#8a96aa">Global ›</text>
+          <rect x="28" y="120" width="264" height="30" rx="6" fill="#1b2a44" stroke="#ffb020" stroke-width="2"/><text x="40" y="140" fill="#fff" font-weight="600">Modo LAN</text>
+          <rect x="244" y="126" width="38" height="18" rx="9" fill="#2f9e44"/><circle cx="273" cy="135" r="7" fill="#fff"/>
+          <rect x="28" y="156" width="264" height="24" rx="6" fill="var(--screen2)"/><text x="40" y="172">Conta</text>
+        </g>
+      </svg>
+      <img src="/foto/passo2" alt="" onload="this.style.display='block'">
+      <span class="tag">ilustração</span>
+    </div>
+    <div>
+      <h3><span class="n">2</span>Ative o Modo LAN</h3>
+      <p>Toque em <span class="path">Configurações ⚙ › Rede › Modo LAN</span> e ligue a chave.</p>
+      <div class="note warn">Com o Modo LAN ligado, o app/nuvem da Anycubic deixa de controlar a impressora. É assim mesmo: o controle passa a ser pela rede local (ponte + Orca).</div>
+      <p class="muted">Dica: um ícone de LAN aparece no topo da tela quando o modo está ativo.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="pic">
+      <svg viewBox="0 0 320 200" role="img" aria-label="Tela do Modo LAN mostrando o IP">
+        <rect x="4" y="4" width="312" height="192" rx="14" fill="#0b0e13"/>
+        <rect x="16" y="14" width="288" height="172" rx="6" fill="var(--screen)"/>
+        <text x="28" y="36" fill="#fff" font-size="13" font-family="Segoe UI" font-weight="600">‹  Modo LAN</text>
+        <rect x="244" y="24" width="38" height="18" rx="9" fill="#2f9e44"/><circle cx="273" cy="33" r="7" fill="#fff"/>
+        <text x="160" y="80" fill="#8a96aa" font-size="12" text-anchor="middle" font-family="Segoe UI">IP do Wi‑Fi</text>
+        <rect x="58" y="90" width="204" height="44" rx="8" fill="#1b2a44" stroke="#ffb020" stroke-width="2"/>
+        <text x="160" y="119" fill="#fff" font-size="22" text-anchor="middle" font-family="Consolas,monospace" font-weight="700">192.168.x.x</text>
+        <text x="160" y="160" fill="#8a96aa" font-size="11" text-anchor="middle" font-family="Segoe UI">Anote este número</text>
+      </svg>
+      <img src="/foto/passo3" alt="" onload="this.style.display='block'">
+      <span class="tag">ilustração</span>
+    </div>
+    <div>
+      <h3><span class="n">3</span>Confira o IP da impressora</h3>
+      <p>Na mesma tela do Modo LAN aparece o <b>IP do Wi‑Fi</b> da impressora (por exemplo <code>192.168.0.50</code>). Anote — o assistente também tenta encontrar sozinho.</p>
+      <p class="muted">Recomendado: no roteador, reserve esse IP para a impressora (“reserva DHCP”) para ele não mudar.</p>
+    </div>
+  </div>
+
+  <p class="muted">Quer usar fotos da sua própria impressora? Coloque <code>passo1.jpg</code>, <code>passo2.jpg</code> e <code>passo3.jpg</code> numa pasta <code>tutorial</code> ao lado do programa — elas substituem as ilustrações.</p>
+  <div class="foot"><span></span><button class="btn primary" onclick="go('conectar')">Já fiz isso — próximo: Conectar ›</button></div>
+</section>
+
+<!-- ============================== 2. CONECTAR ============================== -->
+<section id="tab-conectar">
+  <h2>Conectar a ponte à impressora</h2>
+  <p class="lead">Informe o IP da impressora e clique em <b>Gerar conexão</b>. A ponte busca as credenciais na própria impressora e configura tudo sozinha.</p>
+  <div class="card">
+    <p class="muted" style="margin-top:0">IP deste computador: <code class="pcip">…</code> &nbsp;·&nbsp; OrcaSlicer vai usar: <code>127.0.0.1:<span class="bport">7125</span></code></p>
+    <label class="big" for="ip">IP da impressora</label>
+    <div class="row">
+      <input id="ip" class="ip" placeholder="192.168.0.50" autocomplete="off" spellcheck="false">
+      <button class="btn primary" id="btnConnect" onclick="connect()">Gerar conexão</button>
+      <button class="btn" id="btnScan" onclick="scan()">Procurar na rede</button>
+    </div>
+    <div id="scanMsg" class="muted" style="margin-top:10px"></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="card" id="connCard" style="display:none">
+    <div id="connMsg"></div>
+    <div class="log" id="connLog"></div>
+  </div>
+  <div class="foot"><button class="btn" onclick="go('tutorial')">‹ Voltar</button><button class="btn primary" id="toOrca" onclick="go('orca')" disabled>Próximo: OrcaSlicer ›</button></div>
+</section>
+
+<!-- ============================== 3. ORCA ============================== -->
+<section id="tab-orca">
+  <h2>Preparar o OrcaSlicer</h2>
+  <p class="lead">O Orca conversa com a ponte como se fosse uma impressora Klipper, sempre em <code>127.0.0.1:<span class="bport">7125</span></code>. Esse endereço nunca muda — se a impressora trocar de IP ou de credenciais, só a ponte é reparada.</p>
+
+  <div class="step">
+    <div class="pic">
+      <svg viewBox="0 0 320 200" role="img" aria-label="Botão instalar perfil">
+        <rect x="4" y="4" width="312" height="192" rx="14" fill="#eef2f8"/>
+        <rect x="60" y="40" width="200" height="120" rx="12" fill="#fff" stroke="#d6dce6"/>
+        <path d="M160 64v40m-16 -16l16 16l16 -16" stroke="#1f6feb" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="132" y="112" width="56" height="8" rx="4" fill="#1f6feb"/>
+        <text x="160" y="146" text-anchor="middle" font-size="12" font-family="Segoe UI" fill="#1d2330">Perfil Kobra X · KX-Bridge</text>
+      </svg>
+    </div>
+    <div>
+      <h3><span class="n">1</span>Instale o perfil da impressora</h3>
+      <p><b>Feche o OrcaSlicer</b> e clique no botão. O perfil já vem apontando para a ponte.</p>
+      <div class="row"><button class="btn primary" id="btnOrca" onclick="installOrca()">Instalar perfil no Orca</button><span id="orcaMsg" class="muted"></span></div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="pic">
+      <svg viewBox="0 0 320 200" role="img" aria-label="Seleção da impressora no Orca">
+        <rect x="4" y="4" width="312" height="192" rx="14" fill="#2b2f36"/>
+        <rect x="16" y="16" width="150" height="168" rx="6" fill="#363b44"/>
+        <text x="26" y="36" fill="#cfd6e2" font-size="11" font-family="Segoe UI" font-weight="600">Impressora</text>
+        <rect x="26" y="44" width="130" height="26" rx="5" fill="#2b2f36" stroke="#ffb020" stroke-width="2"/>
+        <text x="32" y="61" fill="#fff" font-size="8.5" font-family="Segoe UI">Kobra X 0.4 - KX-Bridge ▾</text>
+        <g transform="translate(140 22)" fill="none" stroke="#1f9e8f" stroke-width="2" stroke-linecap="round"><path d="M0 6a10 10 0 0 1 14 0M3 9a6 6 0 0 1 8 0"/><circle cx="7" cy="12" r="1.3" fill="#1f9e8f"/></g>
+        <text x="26" y="92" fill="#cfd6e2" font-size="11" font-family="Segoe UI" font-weight="600">Filamento</text>
+        <rect x="26" y="100" width="130" height="20" rx="4" fill="#2b2f36"/><rect x="30" y="104" width="12" height="12" rx="2" fill="#5ce003"/><text x="48" y="114" fill="#cfd6e2" font-size="8.5" font-family="Segoe UI">Generic PLA</text>
+        <text x="26" y="142" fill="#cfd6e2" font-size="11" font-family="Segoe UI" font-weight="600">Processo</text>
+        <rect x="26" y="150" width="130" height="20" rx="4" fill="#2b2f36"/><text x="32" y="164" fill="#cfd6e2" font-size="8.5" font-family="Segoe UI">0.20mm Standard</text>
+        <rect x="176" y="16" width="128" height="168" rx="6" fill="#30343c"/>
+        <path d="M206 140 l34 -50 l34 50z" fill="#4a90e2" opacity=".6"/>
+      </svg>
+    </div>
+    <div>
+      <h3><span class="n">2</span>Escolha a impressora no Orca</h3>
+      <p>Abra o Orca. No painel <b>Impressora</b>, selecione <span class="path">Anycubic Kobra X 0.4 nozzle - KX-Bridge</span>.</p>
+      <p class="muted">Se não aparecer na lista: clique no ícone de lápis/engrenagem ao lado e marque a impressora em “Impressoras do usuário”.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="pic">
+      <svg viewBox="0 0 320 200" role="img" aria-label="Janela de conexão física da impressora">
+        <rect x="4" y="4" width="312" height="192" rx="14" fill="#2b2f36"/>
+        <rect x="30" y="20" width="260" height="160" rx="8" fill="#363b44"/>
+        <text x="44" y="42" fill="#fff" font-size="12" font-family="Segoe UI" font-weight="600">Impressora física</text>
+        <g font-family="Segoe UI" font-size="10" fill="#cfd6e2">
+          <text x="44" y="70">Tipo de host</text><rect x="130" y="58" width="146" height="18" rx="3" fill="#2b2f36"/><text x="136" y="71" fill="#fff">Octo/Klipper ▾</text>
+          <text x="44" y="98">Hostname/IP</text><rect x="130" y="86" width="146" height="18" rx="3" fill="#2b2f36" stroke="#ffb020" stroke-width="2"/><text x="136" y="99" fill="#fff" font-family="Consolas">127.0.0.1:7125</text>
+          <rect x="130" y="116" width="60" height="20" rx="4" fill="#4a5160"/><text x="160" y="130" text-anchor="middle" fill="#fff">Testar</text>
+          <text x="198" y="130" fill="#5bd38a">✓ Conectado</text>
+          <rect x="216" y="150" width="60" height="20" rx="4" fill="#1f9e8f"/><text x="246" y="164" text-anchor="middle" fill="#fff">OK</text>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <h3><span class="n">3</span>Confira a conexão</h3>
+      <p>Clique no ícone de <b>Wi‑Fi</b> ao lado do nome da impressora. Deve estar assim (o perfil já vem preenchido):</p>
+      <p>Tipo de host: <span class="path">Octo/Klipper</span><br>Hostname/IP: <span class="path">127.0.0.1:<span class="bport">7125</span></span></p>
+      <p>Clique em <b>Testar</b> → deve aparecer conexão bem-sucedida → <b>OK</b>.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="pic">
+      <svg viewBox="0 0 320 200" role="img" aria-label="Botão imprimir placa e aba dispositivo">
+        <rect x="4" y="4" width="312" height="192" rx="14" fill="#2b2f36"/>
+        <g font-family="Segoe UI" font-size="11">
+          <rect x="16" y="16" width="70" height="24" rx="5" fill="#363b44"/><text x="51" y="32" text-anchor="middle" fill="#cfd6e2">Preparar</text>
+          <rect x="90" y="16" width="70" height="24" rx="5" fill="#363b44"/><text x="125" y="32" text-anchor="middle" fill="#cfd6e2">Pré-visualizar</text>
+          <rect x="164" y="16" width="70" height="24" rx="5" fill="#363b44" stroke="#ffb020" stroke-width="2"/><text x="199" y="32" text-anchor="middle" fill="#fff">Dispositivo</text>
+          <rect x="190" y="150" width="114" height="32" rx="6" fill="#1f9e8f" stroke="#ffb020" stroke-width="2"/><text x="247" y="171" text-anchor="middle" fill="#fff" font-weight="600">Imprimir placa ▸</text>
+          <rect x="70" y="150" width="114" height="32" rx="6" fill="#4a5160"/><text x="127" y="171" text-anchor="middle" fill="#fff">Fatiar placa</text>
+        </g>
+        <path d="M120 120 l40 -60 l40 60z" fill="#4a90e2" opacity=".6"/>
+      </svg>
+    </div>
+    <div>
+      <h3><span class="n">4</span>Fatie e imprima</h3>
+      <p>Clique em <b>Fatiar placa</b> e depois em <b>Imprimir placa</b>. O arquivo vai para a ponte, que envia à Kobra X.</p>
+      <p>A aba <b>Dispositivo</b> do Orca mostra o painel da ponte (temperaturas, câmera, filamentos do ACE).</p>
+    </div>
+  </div>
+
+  <div class="foot"><button class="btn" onclick="go('conectar')">‹ Voltar</button><button class="btn green" onclick="finish()">Concluir ✓</button></div>
+</section>
+
+<!-- ============================== DIAGNÓSTICO ============================== -->
+<section id="tab-diagnostico">
+  <h2>Diagnóstico e reparo</h2>
+  <p class="lead">Se a ponte não se conectar à impressora, clique em <b>Reparar conexão</b>. O assistente descobre o problema e corrige sozinho: reinicia a ponte, encontra a impressora se o IP mudou e refaz as credenciais se a impressora recusar as antigas. Nada muda no OrcaSlicer.</p>
+  <div class="grid">
+    <div class="stat"><div class="k">Ponte</div><div class="v" id="sBridge">…</div></div>
+    <div class="stat"><div class="k">Impressora</div><div class="v" id="sPrinter">…</div></div>
+    <div class="stat"><div class="k">Perfil no Orca</div><div class="v" id="sOrca">…</div></div>
+    <div class="stat"><div class="k">Certificado</div><div class="v" id="sCert">…</div></div>
+  </div>
+  <div class="note err" id="certNote" style="display:none"><b>Falta a chave <code>anycubic_slicer.key</code>.</b> A ponte precisa dela para falar com a impressora. Clique em <b>Reparar conexão</b>: o programa procura a chave na Lixeira e no Anycubic Slicer Next. Se não achar, <a href="https://anycubic.com/slicerNextDownload" target="_blank">instale o Anycubic Slicer Next</a> (não precisa usar, só instalar) e clique em Reparar de novo.</div>
+  <div class="card">
+    <div class="row">
+      <button class="btn primary" id="btnRepair" onclick="repair()">🔧 Reparar conexão</button>
+      <button class="btn" onclick="api('/api/open?what=panel')">Abrir painel da ponte</button>
+      <button class="btn" onclick="api('/api/open?what=log')">Abrir log</button>
+    </div>
+    <div id="repMsg" style="margin-top:12px"></div>
+    <div class="log" id="repLog">Nenhuma tarefa executada ainda.</div>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 6px">Atualizações</h3>
+    <p class="muted" style="margin:0 0 10px">Versão instalada: <code id="uCur">…</code> · Última no GitHub: <code id="uLat">—</code> · Última verificação: <span id="uWhen">—</span></p>
+    <div id="uMsg"></div>
+    <div class="row">
+      <button class="btn" id="btnUCheck" onclick="updCheck()">Verificar atualizações agora</button>
+      <button class="btn green" id="btnUInst" onclick="updInstall()" style="display:none">⬆ Instalar atualização</button>
+      <label class="muted"><input type="checkbox" id="uAuto" onchange="api('/api/update/auto',{on:this.checked})"> verificar automaticamente (2× por dia)</label>
+      <a href="#" class="muted" onclick="api('/api/open?what=release');return false">ver notas da versão</a>
+    </div>
+  </div>
+  <p class="muted">Erros de credencial também são reparados automaticamente em segundo plano (no máximo uma vez a cada 10 minutos), com um aviso perto do relógio.</p>
+</section>
+
+<footer style="max-width:920px;margin:0 auto;padding:0 24px 30px;color:var(--ink2);font-size:13px;border-top:1px solid var(--line)">
+  <p style="margin-top:14px"><b>Créditos.</b> A ponte <b>KX-Bridge</b> (<code>kx-bridge.exe</code>) foi criada por <b>viewit (KX-Bridge contributors)</b>, que fez a engenharia reversa do protocolo da Kobra X e a ponte Moonraker usada pelo OrcaSlicer — a base de todas as melhorias deste projeto.
+  <a href="#" onclick="api('/api/open?what=upstream');return false">gitea.it-drui.de/viewit/KX-Bridge-Release</a> · licença GPL v3.0.</p>
+  <p>KX-Bridge Tray <span id="ver"></span> · <a href="#" onclick="api('/api/open?what=repo');return false">github.com/JocaDoGit/AnyCube-Cobra-X-orca-slicer</a> · projeto não oficial, sem vínculo com a Anycubic.</p>
+</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let S=null, lastJobKind='', connected=false;
+
+async function api(path, body){
+  const r = await fetch(path,{method: path==='/api/status'?'GET':'POST',
+    headers:{'X-KX':'1','Content-Type':'application/json'}, body: body!==undefined?JSON.stringify(body):undefined});
+  return r.json();
+}
+function go(tab){
+  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $$('section').forEach(s=>s.classList.toggle('on',s.id==='tab-'+tab));
+  history.replaceState(null,'','?tab='+tab);
+  window.scrollTo(0,0);
+  if(tab==='conectar' && !$('#ip').value && !scanning) scan();
+}
+$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+
+let scanning=false;
+async function scan(){
+  scanning=true; $('#btnScan').disabled=true;
+  $('#scanMsg').innerHTML='<span class="spin"></span>Procurando a impressora na rede…'; $('#chips').innerHTML='';
+  try{
+    const r=await api('/api/scan',{});
+    const f=r.found||[];
+    if(!f.length) $('#scanMsg').textContent='Nenhuma impressora encontrada automaticamente. Digite o IP que aparece na tela da impressora (Configurações › Rede › Modo LAN).';
+    else{
+      $('#scanMsg').textContent = f.length===1?'Impressora encontrada:':'Encontrei mais de uma — clique na certa:';
+      f.forEach(ip=>{const c=document.createElement('span');c.className='chip';c.textContent=ip;c.onclick=()=>{$('#ip').value=ip};$('#chips').appendChild(c);});
+      if(!$('#ip').value) $('#ip').value=f[0];
+    }
+  }catch(e){$('#scanMsg').textContent='Erro na busca: '+e}
+  scanning=false; $('#btnScan').disabled=false;
+}
+async function connect(){
+  const ip=$('#ip').value.trim();
+  if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){ $('#connCard').style.display='block'; $('#connMsg').innerHTML='<div class="note err">Digite um IP válido, por exemplo 192.168.0.50</div>'; return; }
+  const r=await api('/api/connect',{ip});
+  $('#connCard').style.display='block';
+  if(!r.ok){ $('#connMsg').innerHTML='<div class="note err">'+(r.error||'Erro')+'</div>'; return; }
+  lastJobKind='connect'; refresh();
+}
+async function repair(){
+  const r=await api('/api/repair',{});
+  if(!r.ok) $('#repMsg').innerHTML='<div class="note warn">'+(r.error||'Erro')+'</div>';
+  refresh();
+}
+async function installOrca(){
+  $('#btnOrca').disabled=true; $('#orcaMsg').textContent='Instalando…';
+  const r=await api('/api/orca/install',{});
+  $('#btnOrca').disabled=false;
+  $('#orcaMsg').innerHTML = r.ok ? '<span style="color:var(--ok);font-weight:600">✓ Perfil instalado. Pode abrir o Orca.</span>' : '<span style="color:var(--err)">'+r.error+'</span>';
+  refresh();
+}
+async function updCheck(){
+  $('#btnUCheck').disabled=true; $('#uMsg').innerHTML='<div class="note info"><span class="spin"></span>Consultando o GitHub…</div>';
+  const u=await api('/api/update/check',{}); $('#btnUCheck').disabled=false; showUpd(u,true);
+}
+async function updInstall(){
+  if(!confirm('Instalar a atualização agora? A ponte reinicia por alguns segundos e suas configurações são mantidas.'))return;
+  $('#btnUInst').disabled=true; $('#uMsg').innerHTML='<div class="note info"><span class="spin"></span>Baixando e conferindo a atualização… o programa vai fechar e abrir de novo sozinho.</div>';
+  const r=await api('/api/update/install',{});
+  if(!r.ok){$('#btnUInst').disabled=false; $('#uMsg').innerHTML='<div class="note err">'+r.error+'</div>';}
+}
+function showUpd(u,explicit){
+  if(!u)return;
+  $('#uCur').textContent='v'+u.current; $('#uLat').textContent=u.latest?'v'+u.latest:'—'; $('#uWhen').textContent=u.last_check||'—';
+  if(document.activeElement!==$('#uAuto')) $('#uAuto').checked=!!u.auto;
+  $('#btnUInst').style.display=u.available?'inline-block':'none';
+  if(u.installing) return;
+  if(u.error && explicit) $('#uMsg').innerHTML='<div class="note warn">'+u.error+'</div>';
+  else if(u.available) $('#uMsg').innerHTML='<div class="note ok"><b>Nova versão v'+u.latest+' disponível.</b></div>';
+  else if(explicit) $('#uMsg').innerHTML='<div class="note ok">Você está na versão mais recente.</div>';
+}
+async function finish(){
+  await api('/api/done',{});
+  document.body.innerHTML='<main style="text-align:center;padding-top:120px"><h2>Tudo pronto! 🎉</h2><p class="lead">A ponte continua rodando perto do relógio e inicia junto com o Windows.<br>Para voltar a este assistente: botão direito no ícone › Assistente de configuração.</p><p class="muted">Pode fechar esta janela.</p></main>';
+}
+
+function jobHTML(j){
+  if(!j||!j.kind) return null;
+  let head='';
+  if(j.running) head='<div class="note info"><span class="spin"></span>Trabalhando… isso pode levar até 1–2 minutos (a ponte reinicia algumas vezes).</div>';
+  else if(j.result==='ok') head='<div class="note ok"><b>✓ '+j.summary+'</b></div>';
+  else if(j.result==='error') head='<div class="note err"><b>✗ '+j.summary+'</b></div>';
+  return {head, log:(j.steps||[]).join('\n')||'…'};
+}
+async function refresh(){
+  try{ S=await api('/api/status'); }catch(e){ $('#pill').className='err'; $('#pill').textContent='assistente sem resposta'; return; }
+  showUpd(S.update,false); $('#ver').textContent='v'+S.version;
+  $$('.pcip').forEach(e=>e.textContent=S.pc_ip||'não encontrado');
+  $$('.bport').forEach(e=>e.textContent=S.bridge_port);
+  if(S.printer_ip && !$('#ip').value && document.activeElement!==$('#ip')) $('#ip').value=S.printer_ip;
+  const L=S.link||{};
+  connected = S.bridge_online && L.state==='connected';
+  const pill=$('#pill');
+  if(S.job&&S.job.running){pill.className='warn';pill.textContent='reparando conexão…';}
+  else if(connected){pill.className='ok';pill.textContent='● impressora conectada';}
+  else if(!S.bridge_running && !S.bridge_online){pill.className='';pill.textContent='ponte aguardando configuração';}
+  else if(L.state==='credentials'){pill.className='err';pill.textContent='credenciais recusadas';}
+  else if(L.state==='failed'){pill.className='err';pill.textContent='sem conexão com a impressora';}
+  else {pill.className='warn';pill.textContent='ponte iniciando…';}
+
+  $('#sBridge').innerHTML = S.bridge_online?'<span class="dot ok"></span>online · porta '+S.bridge_port : (S.bridge_running?'<span class="dot warn"></span>iniciando':'<span class="dot err"></span>parada');
+  $('#sPrinter').innerHTML = (connected?'<span class="dot ok"></span>conectada':(L.state==='credentials'?'<span class="dot err"></span>credenciais recusadas':(L.state==='failed'?'<span class="dot err"></span>sem conexão':'<span class="dot"></span>—')))+(S.printer_ip?' · '+S.printer_ip:'');
+  $('#sCert').innerHTML = S.certs_ok?'<span class="dot ok"></span>OK':'<span class="dot err"></span>faltando';
+  $('#certNote').style.display = S.certs_ok?'none':'block';
+  if(!S.certs_ok && !(S.job&&S.job.running)){pill.className='err';pill.textContent='falta o certificado da ponte';}
+  $('#sOrca').innerHTML = S.orca_installed?'<span class="dot ok"></span>instalado':'<span class="dot warn"></span>não instalado';
+  if(S.orca_installed && !$('#orcaMsg').textContent) $('#orcaMsg').innerHTML='<span style="color:var(--ok)">✓ já instalado</span>';
+
+  $('nav [data-tab=conectar]').classList.toggle('done',connected);
+  $('nav [data-tab=orca]').classList.toggle('done',!!S.orca_installed);
+  $('#toOrca').disabled=!connected;
+
+  const jh=jobHTML(S.job);
+  const busy=S.job&&S.job.running;
+  $('#btnConnect').disabled=busy; $('#btnRepair').disabled=busy;
+  if(jh){
+    if(S.job.kind==='connect'){ $('#connCard').style.display='block'; $('#connMsg').innerHTML=jh.head; $('#connLog').textContent=jh.log; $('#connLog').scrollTop=1e6; }
+    $('#repMsg').innerHTML=jh.head; $('#repLog').textContent=jh.log; $('#repLog').scrollTop=1e6;
+  }
+  if(connected && S.job && S.job.kind==='connect' && S.job.result==='ok' && !window._autoNext){ window._autoNext=true; setTimeout(()=>go('orca'),1800); }
+}
+$('#ip').addEventListener('keydown',e=>{if(e.key==='Enter')connect()});
+
+const tab=new URLSearchParams(location.search).get('tab')||'tutorial';
+go(['tutorial','conectar','orca','diagnostico'].includes(tab)?tab:'tutorial');
+refresh(); setInterval(refresh,2000);
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# Publica uma versão: crie e envie uma tag  ->  git tag v3.1.0 && git push origin v3.1.0
+# O GitHub compila e cria a Release com o instalador único KX-Bridge-Setup.exe (+ checksums.txt).
+# O KX-Bridge Tray instalado nos PCs encontra essa Release sozinho (atualização automática).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Build
+        run: bash build.sh "${GITHUB_REF_NAME}"
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/KX-Bridge-Setup.exe
+            dist/checksums.txt
+          generate_release_notes: true
